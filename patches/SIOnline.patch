@@ -144,7 +144,7 @@ index 0000000000000000000000000000000000000000..85b6b99d12470b54d8cbc919bc45102d
 +FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 +OTHER DEALINGS IN THE FONT SOFTWARE.
 diff --git a/package-lock.json b/package-lock.json
-index 9b6d6518aa8a08af25251e0f4edae54176dca735..c8f798a04c2cf728b8dbaa5e73362220dc28447f 100644
+index 06b7213549f209fc412f9663b10e903ab267996d..e27d9d77d8ecfdac625bbb50119a2cebe4810335 100644
 --- a/package-lock.json
 +++ b/package-lock.json
 @@ -3111,16 +3111,34 @@
@@ -237,7 +237,7 @@ index 029dbc1d230f21f18aa73d677d9f9c1c8dc44646..639bff9707e77a03dafd09fcf407fbee
  	serverDiscoveryUri?: string;
  	rootUri?: string;
 diff --git a/src/Index.tsx b/src/Index.tsx
-index 5c5f45e4f1bccb5ab75047eb3df895f55297d5fd..0a8cb33f62f639c97b6d85fb92891437bd63c052 100644
+index 2d9a31ddccbe1c0c7380d25949307251282aa6f0..27cabe726b1fa70568f8d8742c5bbbf1b976f2cc 100644
 --- a/src/Index.tsx
 +++ b/src/Index.tsx
 @@ -51,6 +51,10 @@ import { moveNext, onPass, pauseGame } from './state/serverActions';
@@ -251,7 +251,7 @@ index 5c5f45e4f1bccb5ab75047eb3df895f55297d5fd..0a8cb33f62f639c97b6d85fb92891437
  import './utils/polyfills';
  import './scss/style.scss';
  
-@@ -154,6 +158,8 @@ function setState(state: State, savedState: SavedState | null, c: Config, isDesk
+@@ -155,6 +159,8 @@ function setState(state: State, savedState: SavedState | null, c: Config, isDesk
  			logPointsEvent: savedState.settings.logPointsEvent ?? true,
  			gameButtonKey: savedState.settings.gameButtonKey || Constants.KEY_SPACE,
  			clickableAnswer: savedState.settings.clickableAnswer ?? true,
@@ -260,7 +260,7 @@ index 5c5f45e4f1bccb5ab75047eb3df895f55297d5fd..0a8cb33f62f639c97b6d85fb92891437
  		} : state.settings,
  		history: savedState.history ? {
  			...state.history,
-@@ -322,7 +328,7 @@ function getInitialView(historyState: INavigationState): INavigationState {
+@@ -323,7 +329,7 @@ function getInitialView(historyState: INavigationState): INavigationState {
  	return { path: Path.Root };
  }
  
@@ -269,7 +269,7 @@ index 5c5f45e4f1bccb5ab75047eb3df895f55297d5fd..0a8cb33f62f639c97b6d85fb92891437
  	try {
  		if (!config) {
  			throw new Error('Config is undefined!');
-@@ -331,7 +337,7 @@ async function run(host: IHost) {
+@@ -332,7 +338,7 @@ async function run(host: IHost) {
  		validateBrowser();
  
  		try {
@@ -278,7 +278,7 @@ index 5c5f45e4f1bccb5ab75047eb3df895f55297d5fd..0a8cb33f62f639c97b6d85fb92891437
  				// Initialize Firebase
  				app = initializeApp(firebaseConfig);
  				analytics = getAnalytics(app);
-@@ -341,19 +347,25 @@ async function run(host: IHost) {
+@@ -342,19 +348,25 @@ async function run(host: IHost) {
  			console.error(e);
  		}
  
@@ -308,7 +308,7 @@ index 5c5f45e4f1bccb5ab75047eb3df895f55297d5fd..0a8cb33f62f639c97b6d85fb92891437
  			contentUris: null,
  			contentClients: [],
  			storageClients: [],
-@@ -407,7 +419,7 @@ async function run(host: IHost) {
+@@ -408,7 +420,7 @@ async function run(host: IHost) {
  		});
  
  		subscribeToExternalEvents(store, host);
@@ -317,7 +317,7 @@ index 5c5f45e4f1bccb5ab75047eb3df895f55297d5fd..0a8cb33f62f639c97b6d85fb92891437
  
  		store.dispatch(windowSizeChanged({ width: window.innerWidth, height: window.innerHeight }));
  		store.dispatch(setFullScreenSupported(host.isFullScreenSupported()));
-@@ -430,7 +442,9 @@ async function run(host: IHost) {
+@@ -431,7 +443,9 @@ async function run(host: IHost) {
  			<React.StrictMode>
  				<Provider store={store}>
  					<AudioContextProvider>
@@ -328,7 +328,7 @@ index 5c5f45e4f1bccb5ab75047eb3df895f55297d5fd..0a8cb33f62f639c97b6d85fb92891437
  					</AudioContextProvider>
  				</Provider>
  			</React.StrictMode>,
-@@ -439,7 +453,15 @@ async function run(host: IHost) {
+@@ -440,7 +454,15 @@ async function run(host: IHost) {
  
  		await dataContext.host.initAsync(store);
  
@@ -345,7 +345,7 @@ index 5c5f45e4f1bccb5ab75047eb3df895f55297d5fd..0a8cb33f62f639c97b6d85fb92891437
  		store.dispatch(actionCreators.initStage0(initialView, store.dispatch) as unknown as Action);
  	} catch (e: any) {
  		ReactDOM.render(
-@@ -479,8 +501,40 @@ function getHost(originValue: string | null): IHost {
+@@ -480,8 +502,39 @@ function getHost(originValue: string | null): IHost {
  	}
  }
  
@@ -366,7 +366,6 @@ index 5c5f45e4f1bccb5ab75047eb3df895f55297d5fd..0a8cb33f62f639c97b6d85fb92891437
 +}
 +
 +if (config.directMode && !window.__TAURI__) {
-+	// The bundled web client joins only the host that served this page.
 +	startSession({ uri: window.location.origin, isHost: false, addresses: [] });
 +} else if (config.directConnectionEnabled) {
 +	const launch = takeLaunch();
@@ -389,10 +388,10 @@ index 5c5f45e4f1bccb5ab75047eb3df895f55297d5fd..0a8cb33f62f639c97b6d85fb92891437
  if ('serviceWorker' in navigator && config && config.registerServiceWorker) {
  	window.addEventListener('load', registerServiceWorker2);
 diff --git a/src/client/GameServerClient.ts b/src/client/GameServerClient.ts
-index ef95c8eeef8f3b2b9cedbbcaf4f2d288b9da6704..9b680bcabbfaae7be0f2901b0fc38f280a812605 100644
+index 1424d4bc5e15550d62accc0cdccdcf60d88915a1..a512be3d73b3b7ab9ae9c0ed0ab778ae091d1b27 100644
 --- a/src/client/GameServerClient.ts
 +++ b/src/client/GameServerClient.ts
-@@ -21,7 +21,7 @@ export default class GameServerClient implements IGameServerClient {
+@@ -25,7 +25,7 @@ export default class GameServerClient implements IGameServerClient {
  	/**
  	 * Initializes a new instance of {@link GameServerClient}.
  	 */
@@ -401,7 +400,7 @@ index ef95c8eeef8f3b2b9cedbbcaf4f2d288b9da6704..9b680bcabbfaae7be0f2901b0fc38f28
  
  	setServerUri(uri: string): void {
  		this.serverUri = uri;
-@@ -36,8 +36,11 @@ export default class GameServerClient implements IGameServerClient {
+@@ -40,8 +40,11 @@ export default class GameServerClient implements IGameServerClient {
  			.withAutomaticReconnect({
  				nextRetryDelayInMilliseconds: (retryContext: signalR.RetryContext) => 1000 * (retryContext.previousRetryCount + 1)
  			})
@@ -912,7 +911,7 @@ index 7155ec8835a0b9f9e2156963e1d889b09116c869..776553caefac1552b920f6d16b2fc2de
  					<button type="button" className='standard' onClick={() => inviteLink(appDispatch)}>{localization.inviteLink}</button>
  					{isHostUser ? <button type='button' className='standard' onClick={getPinCore}>{localization.getPin}</button> : null}
 diff --git a/src/components/game/PlayerView/PlayerView.scss b/src/components/game/PlayerView/PlayerView.scss
-index e0fcb3f2d5c50f29534b0404a382be5b68073747..5d44f733780e522cd6cdc9917d77f4f28e6bd9a0 100644
+index 070ec00fbe6ffe4617ab99c6eb576cd7676e3b4c..bad061cea3dddc2b8bd4aaef51f24502eadcb449 100644
 --- a/src/components/game/PlayerView/PlayerView.scss
 +++ b/src/components/game/PlayerView/PlayerView.scss
 @@ -202,11 +202,12 @@
@@ -929,7 +928,7 @@ index e0fcb3f2d5c50f29534b0404a382be5b68073747..5d44f733780e522cd6cdc9917d77f4f2
  }
  
  .gamePlayer {
-@@ -393,6 +394,48 @@
+@@ -399,6 +400,48 @@
  	font-size: 15px;
  }
  
@@ -979,7 +978,7 @@ index e0fcb3f2d5c50f29534b0404a382be5b68073747..5d44f733780e522cd6cdc9917d77f4f2
  	.marksArea {
  		top: 5px;
 diff --git a/src/components/game/PlayerView/PlayerView.tsx b/src/components/game/PlayerView/PlayerView.tsx
-index 48dbed14f531324a6df9a2f1b9d4b791df4bd206..754aa9dcffd794dfbb269d37298e7f6cb1fb6e7a 100644
+index e443f276ed7cf7e812c0b913bc965a90362c32e9..a795b7b449beef02357280e960fbd0939f621d20 100644
 --- a/src/components/game/PlayerView/PlayerView.tsx
 +++ b/src/components/game/PlayerView/PlayerView.tsx
 @@ -1,3 +1,5 @@
@@ -988,15 +987,15 @@ index 48dbed14f531324a6df9a2f1b9d4b791df4bd206..754aa9dcffd794dfbb269d37298e7f6c
  import * as React from 'react';
  import PlayerInfo from '../../../client/models/PlayerInfo';
  import AutoSizedText from '../../common/AutoSizedText/AutoSizedText';
-@@ -17,6 +19,7 @@ import { useAppDispatch, useAppSelector } from '../../../state/hooks';
+@@ -16,6 +18,7 @@ import Account from '../../../client/models/Account';
+ import { useAppDispatch, useAppSelector } from '../../../state/hooks';
  import ScoreEditor from './ScoreEditor/ScoreEditor';
  import { setAreSumsEditable } from '../../../state/room2Slice';
- import PersonName from './PersonName';
 +import ParticipantMetrics from '../ParticipantMetrics/ParticipantMetrics';
+ import PersonName from './PersonName';
+ import SeatButton from '../SeatButton/SeatButton';
  
- import './PlayerView.scss';
- 
-@@ -82,7 +85,8 @@ export function PlayerView(props: PlayerViewProps): JSX.Element {
+@@ -83,7 +86,8 @@ export function PlayerView(props: PlayerViewProps): JSX.Element {
  		const inGameClass = player.inGame ? '' : 'out_of_game';
  		const selectableClass = player.canBeSelected && props.isSelectionEnabled ? 'selectable' : '';
  		const dimmedClass = isDimmed ? 'dimmed' : '';
@@ -1006,7 +1005,7 @@ index 48dbed14f531324a6df9a2f1b9d4b791df4bd206..754aa9dcffd794dfbb269d37298e7f6c
  	};
  
  	const onCancelSumChange = () => {
-@@ -232,10 +236,12 @@ export function PlayerView(props: PlayerViewProps): JSX.Element {
+@@ -233,10 +237,12 @@ export function PlayerView(props: PlayerViewProps): JSX.Element {
  					<div className="stake">{displayedStake ?? '\u200b'}</div>
  				</div>
  
@@ -1019,9 +1018,9 @@ index 48dbed14f531324a6df9a2f1b9d4b791df4bd206..754aa9dcffd794dfbb269d37298e7f6c
 +								? <video src={avatarVideo} autoPlay loop muted playsInline />
 +								: <iframe title='Video avatar' src={avatarVideo} />}
  							{answerOverlay}
+ 							<SeatButton isShowman={false} tableIndex={index} personName={player.name} />
  						</div>
- 					) : (
-@@ -267,7 +273,9 @@ export function PlayerView(props: PlayerViewProps): JSX.Element {
+@@ -270,7 +276,9 @@ export function PlayerView(props: PlayerViewProps): JSX.Element {
  						) : null}
  					</div>
  
@@ -1032,7 +1031,7 @@ index 48dbed14f531324a6df9a2f1b9d4b791df4bd206..754aa9dcffd794dfbb269d37298e7f6c
  						{areSumsEditable ? (
  							<NumericTextBox
  								value={player.sum}
-@@ -277,6 +285,8 @@ export function PlayerView(props: PlayerViewProps): JSX.Element {
+@@ -280,6 +288,8 @@ export function PlayerView(props: PlayerViewProps): JSX.Element {
  								onBlur={handleNumericTextBoxBlur}
  							/>
  						) : <AutoSizedText className='staticSum' maxFontSize={48}>{player.sum}</AutoSizedText>}
@@ -1042,10 +1041,10 @@ index 48dbed14f531324a6df9a2f1b9d4b791df4bd206..754aa9dcffd794dfbb269d37298e7f6c
  				</div>
  
 diff --git a/src/components/game/ShowmanReplicView/ShowmanReplicView.scss b/src/components/game/ShowmanReplicView/ShowmanReplicView.scss
-index ad40cc8513ddc24e8256aa53712e6e04b2994332..cf1bca8df047c4c5a8e9a6b032b73d0f8a9c6a9a 100644
+index 2abcb7e3e86de15ab7979b7a008834bc0382b703..7e5e9e075ad64b30887e3824b651fee68e371a83 100644
 --- a/src/components/game/ShowmanReplicView/ShowmanReplicView.scss
 +++ b/src/components/game/ShowmanReplicView/ShowmanReplicView.scss
-@@ -123,11 +123,12 @@
+@@ -129,11 +129,12 @@
      position: relative;
  }
  
@@ -1059,7 +1058,7 @@ index ad40cc8513ddc24e8256aa53712e6e04b2994332..cf1bca8df047c4c5a8e9a6b032b73d0f
  }
  
  .showmanAvatar img {
-@@ -185,6 +186,33 @@
+@@ -191,6 +192,33 @@
      color: v.$me-color;
  }
  
@@ -1093,7 +1092,7 @@ index ad40cc8513ddc24e8256aa53712e6e04b2994332..cf1bca8df047c4c5a8e9a6b032b73d0f
  .showmanAvatar,
  .showmanName {
      width: 120px;
-@@ -267,4 +295,4 @@
+@@ -273,4 +301,4 @@
      color: v.$me-color;
      /* Use the same color as current player name */
      font-size: 32px;
@@ -1101,7 +1100,7 @@ index ad40cc8513ddc24e8256aa53712e6e04b2994332..cf1bca8df047c4c5a8e9a6b032b73d0f
 \ No newline at end of file
 +}
 diff --git a/src/components/game/ShowmanReplicView/ShowmanReplicView.tsx b/src/components/game/ShowmanReplicView/ShowmanReplicView.tsx
-index 73c9e3657023a1e4e9b293c45f8a316caa09226a..74cafc0baa29c3b9161c8f92087c43cd035ac77e 100644
+index 31d49816eba877c6c74d4a9cdcea0003944f7a59..2a1b27912b620cc4ae2f7bdcfb23cb2d1bfeb9b3 100644
 --- a/src/components/game/ShowmanReplicView/ShowmanReplicView.tsx
 +++ b/src/components/game/ShowmanReplicView/ShowmanReplicView.tsx
 @@ -1,3 +1,5 @@
@@ -1110,15 +1109,15 @@ index 73c9e3657023a1e4e9b293c45f8a316caa09226a..74cafc0baa29c3b9161c8f92087c43cd
  import * as React from 'react';
  import { connect } from 'react-redux';
  import State from '../../../state/State';
-@@ -15,6 +17,7 @@ import Persons from '../../../client/models/Persons';
+@@ -14,6 +16,7 @@ import { useAppSelector } from '../../../state/hooks';
+ import Persons from '../../../client/models/Persons';
  import EditTableMenu from '../EditTableMenu/EditTableMenu';
  import Constants from '../../../model/enums/Constants';
- import PersonName from '../PlayerView/PersonName';
 +import ParticipantMetrics from '../ParticipantMetrics/ParticipantMetrics';
+ import PersonName from '../PlayerView/PersonName';
+ import SeatButton, { canTakeSeat } from '../SeatButton/SeatButton';
  
- import './ShowmanReplicView.scss';
- 
-@@ -95,9 +98,11 @@ export function ShowmanReplicView(props: ShowmanReplicViewProps): JSX.Element {
+@@ -97,9 +100,11 @@ export function ShowmanReplicView(props: ShowmanReplicViewProps): JSX.Element {
  	const isHighlighted = decisionType !== DecisionType.None && decisionType !== DecisionType.Review;
  	const showmanAreaClassName = `showmanArea ${isHighlighted ? 'highlighted' : ''} ${playerReplicModeClass}`;
  
@@ -1130,30 +1129,30 @@ index 73c9e3657023a1e4e9b293c45f8a316caa09226a..74cafc0baa29c3b9161c8f92087c43cd
 +				? <video src={account.avatarVideo} autoPlay loop muted playsInline />
 +				: <iframe title='Video avatar' src={account.avatarVideo} />}
  			{showmanPreload}
+ 			{!activePlayer && <SeatButton isShowman={true} tableIndex={0} personName={showmanName} />}
  		</div>
- 	) : (
-@@ -123,7 +128,7 @@ export function ShowmanReplicView(props: ShowmanReplicViewProps): JSX.Element {
+@@ -127,7 +132,7 @@ export function ShowmanReplicView(props: ShowmanReplicViewProps): JSX.Element {
  
  	return (
  		<div className={showmanAreaClassName}>
 -			<div className="showmanInfo" style={showmanInfoStyle}>
-+			<div className={`showmanInfo ${getDirectSession() ? 'directParticipantCard' : ''}`} style={showmanInfoStyle}>
++			<div className={getDirectSession() ? 'showmanInfo directParticipantCard' : 'showmanInfo'} style={showmanInfoStyle}>
  				{isDeciding ? (
  					<ProgressBar
  						value={1 - (props.decisionTimer.value / props.decisionTimer.maximum)}
-@@ -137,10 +142,14 @@ export function ShowmanReplicView(props: ShowmanReplicViewProps): JSX.Element {
+@@ -141,10 +146,14 @@ export function ShowmanReplicView(props: ShowmanReplicViewProps): JSX.Element {
  					<>
  						{showmanAvatarContent}
  
 -						<div className="showmanName">
 -							<span className={meClass}>
--								<PersonName name={account?.name ?? shownName} />
+-								<PersonName name={account?.name ?? shownName} account={account} />
 -							</span>
 +						<div className='showmanIdentity'>
 +							<ParticipantMetrics name={shownName} metric='ping' />
 +							<div className="showmanName">
 +								<span className={meClass}>
-+									<PersonName name={account?.name ?? shownName} />
++									<PersonName name={account?.name ?? shownName} account={account} />
 +								</span>
 +							</div>
 +							{activePlayer && <ParticipantMetrics name={shownName} metric='reaction' />}
@@ -1370,7 +1369,7 @@ index d75d71c3e87e5c6d966cd87a46ec45c0fcf0c742..71ebd1c6cd7e3a752bd1b10964c28701
  };
  
 diff --git a/src/components/panels/PackageSources/PackageSources.tsx b/src/components/panels/PackageSources/PackageSources.tsx
-index 66cc1543882b74905187f2375b8843d1e0a5ac3c..8c9dcf7cc76bb24888a6adb6daef721d3faba85d 100644
+index ee42a1dd7ceca2b67fcc7c30fb6100cdf5f060fc..50f6b382e38e53f7c2af7f42da7e2041250b4c55 100644
 --- a/src/components/panels/PackageSources/PackageSources.tsx
 +++ b/src/components/panels/PackageSources/PackageSources.tsx
 @@ -6,6 +6,8 @@ import localization from '../../../model/resources/localization';
@@ -1382,7 +1381,7 @@ index 66cc1543882b74905187f2375b8843d1e0a5ac3c..8c9dcf7cc76bb24888a6adb6daef721d
  import './PackageSources.scss';
  
  interface PackageSourcesProps {
-@@ -15,7 +17,7 @@ interface PackageSourcesProps {
+@@ -16,7 +18,7 @@ interface PackageSourcesProps {
  
  export default function PackageSources(props: PackageSourcesProps): JSX.Element {
  	const appDispatch = useAppDispatch();
@@ -1391,7 +1390,7 @@ index 66cc1543882b74905187f2375b8843d1e0a5ac3c..8c9dcf7cc76bb24888a6adb6daef721d
  	const siPackages = useAppSelector(state => state.siPackages);
  
  	const onRandomThemesSelected = () => {
-@@ -32,6 +34,7 @@ export default function PackageSources(props: PackageSourcesProps): JSX.Element
+@@ -34,6 +36,7 @@ export default function PackageSources(props: PackageSourcesProps): JSX.Element
  		? <>
  			<li>
  				<Link
@@ -1399,7 +1398,7 @@ index 66cc1543882b74905187f2375b8843d1e0a5ac3c..8c9dcf7cc76bb24888a6adb6daef721d
  					className='simpleLink'
  					href="https://vk.com/topic-135725718_53119401"
  					target='_blank'
-@@ -45,6 +48,7 @@ export default function PackageSources(props: PackageSourcesProps): JSX.Element
+@@ -47,6 +50,7 @@ export default function PackageSources(props: PackageSourcesProps): JSX.Element
  		{!clearUrls && isWindowsOS()
  			? <li>
  				<Link
@@ -1407,7 +1406,7 @@ index 66cc1543882b74905187f2375b8843d1e0a5ac3c..8c9dcf7cc76bb24888a6adb6daef721d
  					className='simpleLink'
  					href="https://vladimirkhil.com/si/siquester"
  					target='_blank'
-@@ -54,4 +58,4 @@ export default function PackageSources(props: PackageSourcesProps): JSX.Element
+@@ -56,4 +60,4 @@ export default function PackageSources(props: PackageSourcesProps): JSX.Element
  			</li>
  			: null}
  	</ul>;
@@ -1442,10 +1441,10 @@ index 3ea14d77bf6ffc45d7e82832c4d6889b014d12a2..396d976e3010a65c363a5b18bfeb5e0e
  				) : (
  					<div className='profile-view__tab'>
 diff --git a/src/components/panels/RoomOptions/RoomOptions.tsx b/src/components/panels/RoomOptions/RoomOptions.tsx
-index ca31e353c225ecbd624d26aa39cb1b4c02997231..10a17d79f952a9f0960065fa2bddc8b2d300b275 100644
+index 81c036f45f2c01d8f4cfd2f29a308236dc38af2b..2b9ebbcd658597fa9a4aeaed0afdbffadbe47bf8 100644
 --- a/src/components/panels/RoomOptions/RoomOptions.tsx
 +++ b/src/components/panels/RoomOptions/RoomOptions.tsx
-@@ -21,6 +21,7 @@ import { userErrorChanged } from '../../../state/commonSlice';
+@@ -22,6 +22,7 @@ import { userErrorChanged } from '../../../state/commonSlice';
  import AutoSizedText from '../../common/AutoSizedText/AutoSizedText';
  import AuthModeSelector from '../AuthModeSelector/AuthModeSelector';
  import NameInput from '../NameInput/NameInput';
@@ -1453,10 +1452,10 @@ index ca31e353c225ecbd624d26aa39cb1b4c02997231..10a17d79f952a9f0960065fa2bddc8b2
  
  import './RoomOptions.scss';
  
-@@ -196,7 +197,9 @@ export function RoomOptions(props: RoomOptionsProps) {
- 					onGamePackageDataChanged={onGamePackageDataChanged} />
+@@ -235,7 +236,9 @@ export function RoomOptions(props: RoomOptionsProps) {
+ 					onChange={onFolderChanged} />
  
- 				{game.package.type === PackageType.File
+ 				{game.package.type === PackageType.File || game.package.type === PackageType.Folder
 -					? <AutoSizedText className='packageFileWarning' maxFontSize={16}>{localization.packageFileWarning}</AutoSizedText>
 +					? <AutoSizedText className='packageFileWarning' maxFontSize={16}>
 +						{getDirectSession() ? 'Пакет и его медиа передаются игрокам напрямую с вашего компьютера.' : localization.packageFileWarning}
@@ -1464,7 +1463,7 @@ index ca31e353c225ecbd624d26aa39cb1b4c02997231..10a17d79f952a9f0960065fa2bddc8b2
  					: null}
  			</div>
  		</div>
-@@ -247,4 +250,4 @@ export function RoomOptions(props: RoomOptionsProps) {
+@@ -286,4 +289,4 @@ export function RoomOptions(props: RoomOptionsProps) {
  	</>;
  }
  
@@ -1878,7 +1877,7 @@ index e7bdce25cd9102e4117a9e308461b14618dffd97..8301b5395b2d00589e65f8617fa764a9
 \ No newline at end of file
 +}
 diff --git a/src/logic/ClientController.ts b/src/logic/ClientController.ts
-index e902be0f32f1a28750d155d4a2fc95e0c5f3664c..567762a84b5322d545eb15a24517e3aca10383d2 100644
+index 12007cbb143af41906855f196fc4d12b69696d25..3bd233ba7e3c651068575c321d45122d209aaae9 100644
 --- a/src/logic/ClientController.ts
 +++ b/src/logic/ClientController.ts
 @@ -1,3 +1,5 @@
@@ -1887,7 +1886,7 @@ index e902be0f32f1a28750d155d4a2fc95e0c5f3664c..567762a84b5322d545eb15a24517e3ac
  import { AnyAction, Dispatch } from 'redux';
  import State from '../state/State';
  import DataContext from '../model/DataContext';
-@@ -292,7 +294,7 @@ export default class ClientController implements IClientController {
+@@ -295,7 +297,7 @@ export default class ClientController implements IClientController {
  				: this.dataContext.serverUri
  		);
  
@@ -1896,7 +1895,7 @@ index e902be0f32f1a28750d155d4a2fc95e0c5f3664c..567762a84b5322d545eb15a24517e3ac
  			return result.replace('http://', 'https://');
  		}
  
-@@ -618,6 +620,12 @@ export default class ClientController implements IClientController {
+@@ -621,6 +623,12 @@ export default class ClientController implements IClientController {
  	}
  
  	onAvatarChanged(personName: string, contentType: string, uri: string) {
@@ -1937,7 +1936,7 @@ index 0000000000000000000000000000000000000000..eca055633f331ed1bc4b62a595c57291
 +	}
 +}
 diff --git a/src/logic/ServerInitializer.ts b/src/logic/ServerInitializer.ts
-index 6b7f5f9a1ca440277aae6ad0bde797a7694c7cad..aed26457d5727f92a7271aef2ac0d645ade52394 100644
+index 6e2ae3d80fd0377df3c5c3c23eaa5c580b218146..da22c10fd52e38348f26d25d88dcac6b30626bd9 100644
 --- a/src/logic/ServerInitializer.ts
 +++ b/src/logic/ServerInitializer.ts
 @@ -20,6 +20,8 @@ import getErrorMessage from '../utils/ErrorHelpers';
@@ -1960,7 +1959,7 @@ index 6b7f5f9a1ca440277aae6ad0bde797a7694c7cad..aed26457d5727f92a7271aef2ac0d645
  	if (typeof localStorage === 'undefined') {
  		return;
  	}
-@@ -104,7 +110,7 @@ async function loadHostInfoAsync(appDispatch: AppDispatch, dataContext: DataCont
+@@ -119,7 +125,7 @@ async function loadHostInfoAsync(appDispatch: AppDispatch, dataContext: DataCont
  		dataContext.contentClients = contentInfos.map(info => new SIContentClient({
  			serviceUri: info.serviceUri,
  		}));
@@ -1969,7 +1968,7 @@ index 6b7f5f9a1ca440277aae6ad0bde797a7694c7cad..aed26457d5727f92a7271aef2ac0d645
  		throw new Error('No SIContent service found');
  	}
  
-@@ -125,7 +131,9 @@ async function loadHostInfoAsync(appDispatch: AppDispatch, dataContext: DataCont
+@@ -140,7 +146,9 @@ async function loadHostInfoAsync(appDispatch: AppDispatch, dataContext: DataCont
  }
  
  async function initializeStoragesAsync(appDispatch: AppDispatch, dataContext: DataContext, serverStorageInfos: SIStorageInfo[]) {
@@ -2087,7 +2086,7 @@ index 06aa9485d45ba1ac2cd13378c294f25bf1c6e3c8..a0f84ff8915ab1829b46274d39837ab2
  	connectToSIHostAsync,
  	acceptLicense,
 diff --git a/src/logic/contentPreloader.ts b/src/logic/contentPreloader.ts
-index dffe0cde8caac0cb7017dd166e842faca3c98ef3..4e705af8aa54f5c9c55f54f974c7ae6d7fd13f19 100644
+index a40d4338c2a527f0b7e354236c7f725feeca2fff..a6a2b651ab93c49a60847a80edebc3ab41bc0f48 100644
 --- a/src/logic/contentPreloader.ts
 +++ b/src/logic/contentPreloader.ts
 @@ -4,6 +4,7 @@ import { analytics } from '../utils/Analytics';
@@ -2098,7 +2097,7 @@ index dffe0cde8caac0cb7017dd166e842faca3c98ef3..4e705af8aa54f5c9c55f54f974c7ae6d
  
  const BASE_DELAY = 500; // Base delay between requests
  const MAX_RETRIES = 3;
-@@ -295,7 +296,8 @@ export async function preloadRoundContent(
+@@ -322,7 +323,8 @@ export async function preloadRoundContent(
  		}
  
  		// Add delay between requests (except for first processed request)
@@ -2109,10 +2108,10 @@ index dffe0cde8caac0cb7017dd166e842faca3c98ef3..4e705af8aa54f5c9c55f54f974c7ae6d
  			await delay(BASE_DELAY);
  		}
 diff --git a/src/state/online/onlineActionCreators.ts b/src/state/online/onlineActionCreators.ts
-index 500dd1314745980f52a703e16189182896df3c78..b1052de7fee87a74bc776e3b131cfe2b9a79a573 100644
+index 0a39a6bf1819d01078372c8849aa00d6f25da401..c911d4b2cdbafdefc925ddca5583134e826ecb6b 100644
 --- a/src/state/online/onlineActionCreators.ts
 +++ b/src/state/online/onlineActionCreators.ts
-@@ -67,6 +67,7 @@ import {
+@@ -71,6 +71,7 @@ import {
  import WellKnownSIStorageServiceErrorCode from 'sistorage-client/dist/models/WellKnownSIStorageServiceErrorCode';
  import { initRoom } from '../serverActions';
  import AuthorizationMode from '../../client/contracts/AuthorizationMode';
@@ -2120,7 +2119,7 @@ index 500dd1314745980f52a703e16189182896df3c78..b1052de7fee87a74bc776e3b131cfe2b
  
  async function uploadPackageAsync2(
  	contentClient: SIContentClient,
-@@ -161,6 +162,7 @@ const joinGame: ActionCreator<ThunkAction<void, State, DataContext, Action>> =
+@@ -165,6 +166,7 @@ const joinGame: ActionCreator<ThunkAction<void, State, DataContext, Action>> =
  		appDispatch: AppDispatch,
  		isAutomatic: boolean,
  		authorizationMode: AuthorizationMode = AuthorizationMode.None,
@@ -2128,7 +2127,7 @@ index 500dd1314745980f52a703e16189182896df3c78..b1052de7fee87a74bc776e3b131cfe2b
  	) => async (
  		dispatch: Dispatch<any>,
  		getState: () => State,
-@@ -205,6 +207,7 @@ const joinGame: ActionCreator<ThunkAction<void, State, DataContext, Action>> =
+@@ -209,6 +211,7 @@ const joinGame: ActionCreator<ThunkAction<void, State, DataContext, Action>> =
  				Password: state.online2.password,
  				Pin: pin,
  				AuthorizationMode: authorizationMode,
@@ -2136,11 +2135,11 @@ index 500dd1314745980f52a703e16189182896df3c78..b1052de7fee87a74bc776e3b131cfe2b
  			});
  
  			if (result !== JoinGame2Result.Success) {
-@@ -394,6 +397,39 @@ function selectContentClientBySharding(contentClients: SIContentClient[], packag
+@@ -399,6 +402,47 @@ function selectContentClientBySharding(contentClients: SIContentClient[], packag
  }
  
  async function getPackageInfoAsync(state: State, game: GameState, dataContext: DataContext, dispatch: AppDispatch): Promise<PackageInfo> {
-+	if (dataContext.config.directMode) {
++	if (dataContext.config?.directMode) {
 +		if (game.package.type === PackageType.Random || game.package.type === PackageType.SIStorage) {
 +			dispatch(downloadPackageStarted());
 +			try {
@@ -2150,6 +2149,14 @@ index 500dd1314745980f52a703e16189182896df3c78..b1052de7fee87a74bc776e3b131cfe2b
 +			}
 +		}
 +		let file = game.package.type === PackageType.File ? game.package.data : null;
++		if (game.package.type === PackageType.Folder) {
++			const files = game.package.files;
++			if (!files.length) { throw new Error(localization.packageFolderEmpty); }
++			file = files[Math.floor(Math.random() * files.length)];
++			if (file.size > state.common.maxPackageSizeMb * 1024 * 1024) {
++				throw new Error(`${localization.packageIsTooBig} (${state.common.maxPackageSizeMb} MB)`);
++			}
++		}
 +		if (game.package.type === PackageType.HostManaged && game.package.id) {
 +			dispatch(downloadPackageStarted());
 +			try {
@@ -2176,18 +2183,29 @@ index 500dd1314745980f52a703e16189182896df3c78..b1052de7fee87a74bc776e3b131cfe2b
  	switch (game.package.type) {
  		case PackageType.File:
  			if (!game.package.data) {
-@@ -611,7 +647,9 @@ const createNewGame: ActionCreator<ThunkAction<void, State, DataContext, Action>
- 				appDispatch(userErrorChanged(GameErrorsHelper.getMessage(result.errorType)));
- 			} else {
- 				appDispatch(passwordChanged(gameSettings.networkGamePassword));
--				dispatch(joinGame(result.hostUri, result.gameId, effectiveUserName, role, null, appDispatch, false, authorizationMode));
+@@ -619,6 +663,21 @@ const createNewGame: ActionCreator<ThunkAction<void, State, DataContext, Action>
+ 
+ 			const packageInfo = await getPackageInfoAsync(state, game, dataContext, dispatch);
+ 
++			// DirectHost speaks the v1 room protocol and returns a private token for the creator.
++			if (dataContext.config?.directMode) {
++				const result = await dataContext.gameClient.runGameAsync({ gameSettings, packageInfo, computerAccounts: [] });
++				saveStateToStorage(state);
++				if (!result.isSuccess) {
++					appDispatch(userErrorChanged(GameErrorsHelper.getMessage(result.errorType)));
++					return;
++				}
++				appDispatch(passwordChanged(gameSettings.networkGamePassword));
 +				dispatch(joinGame(
 +					result.hostUri, result.gameId, effectiveUserName, role, null, appDispatch, false, authorizationMode, result.hostToken
 +				));
- 			}
- 		} catch (error) {
- 			const userError = getErrorMessage(error);
-@@ -658,4 +696,4 @@ const onlineActionCreators = {
++				return;
++			}
++
+ 			const gameMode2 = (() => {
+ 				switch (gameSettings.appSettings.gameMode) {
+ 					case GameType.Classic:
+@@ -766,4 +825,4 @@ const onlineActionCreators = {
  	initGameAsync,
  };
  
@@ -2207,7 +2225,7 @@ index 239647177482a1edfb08c7b1314f7d041a72aa1a..a8d68bf9d4c367f4a4416cc57821a8e6
  
  	const now = new Date();
 diff --git a/src/state/room2Slice.ts b/src/state/room2Slice.ts
-index 047a995e8c0ad7e5dce76ca75ca43767db13a47f..9b6216d745dd7f91c8c4b5ebcd42abcedc363215 100644
+index 4b0d118a401da31264d1adf740ea1ee0eb3997c7..915d75b11729484d8446527c548d9d240f689fe3 100644
 --- a/src/state/room2Slice.ts
 +++ b/src/state/room2Slice.ts
 @@ -21,6 +21,7 @@ import TimerStates from '../model/enums/TimeStates';
@@ -2226,7 +2244,7 @@ index 047a995e8c0ad7e5dce76ca75ca43767db13a47f..9b6216d745dd7f91c8c4b5ebcd42abce
  	persons: {
  		showman: PersonInfo;
  		players: PlayerInfo[];
-@@ -448,6 +450,9 @@ export const room2Slice = createSlice({
+@@ -450,6 +452,9 @@ export const room2Slice = createSlice({
  	name: 'room2',
  	initialState,
  	reducers: {
@@ -2236,18 +2254,17 @@ index 047a995e8c0ad7e5dce76ca75ca43767db13a47f..9b6216d745dd7f91c8c4b5ebcd42abce
  		showDialog: (state: Room2State, action: PayloadAction<DialogView>) => {
  			state.dialogView = action.payload;
  		},
-@@ -1436,6 +1441,7 @@ export const {
- 	setDemoButtonHighlights,
+@@ -1460,6 +1465,7 @@ export const {
  	resetDemoButtonHighlights,
  	playerCountChanged,
+ 	userIdentityChanged,
 +	setDirectMetrics,
  } = room2Slice.actions;
  
--export default room2Slice.reducer;
+ export default room2Slice.reducer;
 \ No newline at end of file
-+export default room2Slice.reducer;
 diff --git a/src/state/settingsSlice.ts b/src/state/settingsSlice.ts
-index af5216c96026633c0366af76df8249028ea83e02..4e4f2348b619e703cc4ed8760cc571c870d67099 100644
+index 4f95d21c98f4a6aa39a0b42d9fafccf60a6d41e5..14806a3ca4af2503650beceb98535e0705b3ad35 100644
 --- a/src/state/settingsSlice.ts
 +++ b/src/state/settingsSlice.ts
 @@ -26,6 +26,8 @@ export interface SettingsState {
@@ -2268,7 +2285,7 @@ index af5216c96026633c0366af76df8249028ea83e02..4e4f2348b619e703cc4ed8760cc571c8
  	theme: {
  		table: {
  			textColor: '#FFFFFF',
-@@ -178,6 +182,12 @@ export const settingsSlice = createSlice({
+@@ -181,6 +185,12 @@ export const settingsSlice = createSlice({
  		setShowVideoAvatars: (state: SettingsState, action: PayloadAction<boolean>) => {
  			state.showVideoAvatars = action.payload;
  		},
@@ -2281,7 +2298,7 @@ index af5216c96026633c0366af76df8249028ea83e02..4e4f2348b619e703cc4ed8760cc571c8
  		setDisplayAnswerOptionsOneByOne: (state: SettingsState, action: PayloadAction<boolean>) => {
  			state.appSettings.displayAnswerOptionsOneByOne = action.payload;
  		},
-@@ -253,6 +263,8 @@ export const settingsSlice = createSlice({
+@@ -256,6 +266,8 @@ export const settingsSlice = createSlice({
  			state.avatarKey = initialState.avatarKey;
  			state.attachContentToTable = initialState.attachContentToTable;
  			state.showVideoAvatars = initialState.showVideoAvatars;
@@ -2290,7 +2307,7 @@ index af5216c96026633c0366af76df8249028ea83e02..4e4f2348b619e703cc4ed8760cc571c8
  			state.writeGameLog = initialState.writeGameLog;
  			state.logPointsEvent = initialState.logPointsEvent;
  			state.useProxy2 = initialState.useProxy2;
-@@ -321,6 +333,8 @@ export const {
+@@ -325,6 +337,8 @@ export const {
  	setFullScreen,
  	setAttachContentToTable,
  	setShowVideoAvatars,
@@ -2923,9 +2940,18 @@ index d9cba5a521d33b69f2b32fd97fd89e8a962db9e0..a148cc621ef194e41bda1ded87f9b136
 \ No newline at end of file
 +}
 diff --git a/tauri/src-tauri/Cargo.lock b/tauri/src-tauri/Cargo.lock
-index 38af9789585af20bb5c50bc1ce61810781bd25c4..b4f5aa4acaff68bca4c2da8d5b469ad24eaabcb9 100644
+index bd2ed482f12ae4f751575a5f86aa0f961a68573f..e1244b7f95a49c90d6556fc015f01e0c66dda176 100644
 --- a/tauri/src-tauri/Cargo.lock
 +++ b/tauri/src-tauri/Cargo.lock
+@@ -4,7 +4,7 @@ version = 4
+ 
+ [[package]]
+ name = "SIGame"
+-version = "8.15.3"
++version = "8.15.4"
+ dependencies = [
+  "base64 0.22.1",
+  "futures",
 @@ -96,9 +96,9 @@ dependencies = [
  
  [[package]]
@@ -3225,9 +3251,17 @@ index 38af9789585af20bb5c50bc1ce61810781bd25c4..b4f5aa4acaff68bca4c2da8d5b469ad2
  
  [[package]]
 diff --git a/tauri/src-tauri/Cargo.toml b/tauri/src-tauri/Cargo.toml
-index 66fa2f032fea8466f037528bacbf67b84db2e9b9..ff22afaf35f066822e938161a52d54d2dac89e26 100644
+index 7e69c2dc5e5a5b571eb6b4f13cc0a2105725a50e..67d6bbb9512e51bf8b891d929789ae46e28e846b 100644
 --- a/tauri/src-tauri/Cargo.toml
 +++ b/tauri/src-tauri/Cargo.toml
+@@ -1,6 +1,6 @@
+ [package]
+ name = "SIGame"
+-version = "8.15.3"
++version = "8.15.4"
+ description = "SIGame"
+ authors = ["Vladimir Khil"]
+ license = "GPLv3"
 @@ -8,6 +8,12 @@ repository = "https://github.com/VladimirKhil/SIOnline"
  edition = "2021"
  rust-version = "1.90.0"
@@ -3482,6 +3516,19 @@ index 571725f6bc00dbe311f5dcb0a87a39c9c1c8ad46..45e694e00e45e5244446e65e0a9bd7e0
 +        }
 +    });
  }
+diff --git a/tauri/src-tauri/tauri.conf.json b/tauri/src-tauri/tauri.conf.json
+index 0f0b0a435c034982561f334474a5217407949504..179e6931ee723bb2ffc13f0692358a7dceeb90a9 100644
+--- a/tauri/src-tauri/tauri.conf.json
++++ b/tauri/src-tauri/tauri.conf.json
+@@ -1,7 +1,7 @@
+ {
+   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+   "productName": "SIGame",
+-  "version": "8.15.3",
++  "version": "8.15.4",
+   "identifier": "com.vladimirkhil.sigame",
+   "build": {
+     "devUrl": "http://localhost:1420",
 diff --git a/test/DirectConnection.test.ts b/test/DirectConnection.test.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..2d15da6d3000fb1b17a27798b2af8d5fe38b47c8
@@ -3650,7 +3697,7 @@ index 0000000000000000000000000000000000000000..279281d9744b6cf2b091ea2cbffe8ac1
 +});
 diff --git a/test/DirectLibraries.test.ts b/test/DirectLibraries.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..db98b224ee233c6813be6541bd686b366be26612
+index 0000000000000000000000000000000000000000..a28cc0e0d23446fa555a8d8758853747181a14c7
 --- /dev/null
 +++ b/test/DirectLibraries.test.ts
 @@ -0,0 +1,38 @@
@@ -3658,7 +3705,7 @@ index 0000000000000000000000000000000000000000..db98b224ee233c6813be6541bd686b36
 +import PackageType from '../src/model/enums/PackageType';
 +import { PackageData } from '../src/state/gameSlice';
 +
-+const pack = (uri: string | null, type = PackageType.SIStorage): PackageData => ({ type, uri, data: null, name: '', id: null });
++const pack = (uri: string | null, type = PackageType.SIStorage): PackageData => ({ type, uri, data: null, name: '', files: [], id: null });
 +
 +test('both catalogues use the selected host and keep their original filter capabilities', () => {
 +	const storages = directLibraryStorages('http://127.0.0.1:51234', true);

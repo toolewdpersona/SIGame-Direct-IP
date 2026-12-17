@@ -29,10 +29,10 @@
     {
       "name": "SIOnline",
       "repository": "https://github.com/VladimirKhil/SIOnline.git",
-      "commit": "dc37610fd5e44e8267d3386a8b6c6d7d0fa95b52",
+      "commit": "1fef3800baac9081f18ceee27a2cc58d110ae7e9",
       "patch": "SIOnline.patch",
-      "sha256": "e774d0584f82cdc3402e4381adbfaeda2c25065dcb0ad74cc5815b2b1535f402",
-      "patchedTree": "943e284ed9645af05d55293caf6c4d7017e9f443",
+      "sha256": "0f826a1e0b5a4cb7036c3bf0c32c73b1dd69480c1939f2aa755f4074929da472",
+      "patchedTree": "b95525cfd30373deaef92b7facfb5b3c4b762a84",
       "sparsePaths": [
         "/*",
         "!/assets/fonts/FuturaC.eot",

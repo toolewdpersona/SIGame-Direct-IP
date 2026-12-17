@@ -104,13 +104,7 @@ app.MapGet("/direct/health", (HttpContext context) => Results.Json(new
 {
     mode = "sigame-direct",
     instanceToken = IsLocal(context) ? instanceToken : null,
-    addresses = IsLocal(context) ? System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()
-        .Where(adapter => adapter.OperationalStatus == System.Net.NetworkInformation.OperationalStatus.Up)
-        .SelectMany(adapter => adapter.GetIPProperties().UnicastAddresses)
-        .Select(address => address.Address)
-        .Where(address => address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork &&
-            !IPAddress.IsLoopback(address) && !address.ToString().StartsWith("169.254.", StringComparison.Ordinal))
-        .Select(address => address.ToString()).Distinct().ToArray() : [],
+    addresses = IsLocal(context) ? LocalAddresses() : [],
     version = modVersion
 }));
 app.MapPost("/direct/stop", (HttpContext context) =>
@@ -223,3 +217,21 @@ static bool IsLocal(HttpContext context)
 }
 static string Origin(HttpContext context) => $"{context.Request.Scheme}://{context.Request.Host}";
 static bool AllowedOrigin(string origin) => DirectSecurity.NativeOrigin(origin);
+
+
+// Adapter discovery is optional. Restricted systems may still accept connections.
+static string[] LocalAddresses()
+{
+    try
+    {
+        return System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()
+        .Where(adapter => adapter.OperationalStatus == System.Net.NetworkInformation.OperationalStatus.Up)
+        .SelectMany(adapter => adapter.GetIPProperties().UnicastAddresses)
+        .Select(address => address.Address)
+        .Where(address => address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork &&
+            !IPAddress.IsLoopback(address) && !address.ToString().StartsWith("169.254.", StringComparison.Ordinal))
+        .Select(address => address.ToString()).Distinct().ToArray();
+    }
+    catch (System.Net.NetworkInformation.NetworkInformationException) { return []; }
+    catch (PlatformNotSupportedException) { return []; }
+}

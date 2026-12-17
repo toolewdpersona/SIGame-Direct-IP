@@ -1,3 +1,13 @@
+﻿SIGame Direct IP 1.0.9-rc2 (2026-12-17), unofficial Windows x64 test build.
+Modified SIOnline 8.15.4 (1fef3800baac9081f18ceee27a2cc58d110ae7e9), GPLv3.
+SI revision unchanged. Includes DirectHost with .NET 10.0.16 and the Steam client
+with Direct IP menu, local v1 room creation, folder selection and direct metrics.
+WebView2Loader.dll is from Microsoft.Web.WebView2 1.0.3296.44.
+See WebView2-LICENSE.txt and WebView2-NOTICE.txt. No Steam API DLL is redistributed.
+The corresponding source includes patches, lock files and build instructions.
+LICENSES.txt is the previous release inventory. Historical references to audit
+reports below refer to 1.0.8. No new full third-party audit was performed.
+
 SIGame Direct IP 1.0.8 — unofficial modified version.
 Original projects: SI and SIOnline by Vladimir Khil and their contributors.
 SI base: 1424281e0d13ae1192892365e32a28f1e7aefb40, MIT.

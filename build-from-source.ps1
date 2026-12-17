@@ -3,7 +3,8 @@ param(
     [string]$Dotnet = 'dotnet',
     [string]$OutputDirectory = 'publish-exe',
     [string]$WorkDirectory = '.build',
-    [switch]$PrepareOnly
+    [switch]$PrepareOnly,
+    [switch]$BundledSources
 )
 $ErrorActionPreference = 'Stop'
 $sourceRoot = $PSScriptRoot
@@ -36,7 +37,8 @@ foreach ($name in @('DirectHost', 'DirectIP-Docs', 'DirectIP-Tools', 'patches'))
         throw 'Build directories must be outside the source and documentation directories.'
     }
 }
-$commands = @('git')
+$commands = @()
+if (-not $BundledSources) { $commands += 'git' }
 if (-not $PrepareOnly) { $commands += @('npm.cmd', 'cargo', $Dotnet) }
 foreach ($command in $commands) { Get-Command $command -ErrorAction Stop | Out-Null }
 
@@ -58,6 +60,14 @@ New-Item -ItemType Directory -Path $workPath | Out-Null
 foreach ($project in $manifest.projects) {
     $projectPath = Join-Path $workPath $project.name
     $patchPath = Join-Path $patchRoot $project.patch
+    if ($BundledSources) {
+        $expanded = Join-Path $sourceRoot $project.name
+        if (!(Test-Path -LiteralPath $expanded -PathType Container)) { throw "Missing $expanded" }
+        New-Item -ItemType Directory -Path $projectPath | Out-Null
+        Get-ChildItem -LiteralPath $expanded -Force | Where-Object { $_.Name -notin @('bin','obj','node_modules','dist','dist-web','.git') } |
+            Copy-Item -Destination $projectPath -Recurse
+        continue
+    }
     Write-Host "Preparing $($project.name) at $($project.commit)..."
     Run-Checked 'git' @('init', '--quiet', $projectPath)
     Run-Checked 'git' @('-C', $projectPath, 'config', 'core.autocrlf', 'false')
@@ -81,7 +91,7 @@ Get-ChildItem -LiteralPath (Join-Path $sourceRoot 'DirectHost') -Exclude bin,obj
     Copy-Item -Destination (Join-Path $workPath 'DirectHost') -Recurse
 Copy-Item -LiteralPath (Join-Path $sourceRoot 'mod-version.json') -Destination $workPath
 if ($PrepareOnly) {
-    Write-Host "Verified sources prepared in $workPath. Nothing was built, installed or uploaded."
+    Write-Host "Sources prepared in $workPath. Nothing was built, installed or uploaded."
     return
 }
 
@@ -124,8 +134,8 @@ try {
     Build-NativeClient $workPath
 } finally { Pop-Location }
 New-Item -ItemType Directory -Path $outputPath | Out-Null
-Run-Checked $Dotnet @('publish',(Join-Path $workPath 'DirectHost/SIGame.DirectHost.csproj'),'-c','Release','-r','win-x64','--self-contained','true',('-p:PathMap=' + $workPath + '=/_/src'),'-o',(Join-Path $outputPath 'DirectHost'))
-Copy-Item -LiteralPath (Join-Path $workPath 'SIOnline/tauri/src-tauri/target/release/SIGame.exe') -Destination $outputPath
+Run-Checked $Dotnet @('publish',(Join-Path $workPath 'DirectHost/SIGame.DirectHost.csproj'),'-c','Release','-r','win-x64','--self-contained','true','-p:PublishTrimmed=false','-p:DebugType=None','-p:DebugSymbols=false',('-p:PathMap=' + $workPath + '=/_/src'),'-o',(Join-Path $outputPath 'DirectHost'))
+Copy-Item -LiteralPath (Join-Path $workPath 'SIOnline/tauri/src-tauri/target/release/SIGame.exe') -Destination (Join-Path $outputPath 'SIGame.exe')
 foreach ($name in @('README-RU.txt')) {
     Copy-Item -LiteralPath (Join-Path $sourceRoot $name) -Destination $outputPath
 }
